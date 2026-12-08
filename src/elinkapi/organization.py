@@ -49,7 +49,7 @@ class Organization(BaseModel):
     @field_validator("contributor_type")
     @classmethod
     def contributor_must_be_valid(cls, value: str) -> str:
-        if value not in [type.value for type in Contribution]:
+        if value is not None and value not in [type.value for type in Contribution]:
             raise ValueError("Unknown contribution type {}.".format(value))
         return value
 
