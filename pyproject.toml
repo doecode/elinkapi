@@ -24,8 +24,8 @@ dependencies = [
     "requests_toolbelt"
 ]
 
-[project.optional-dependencies]
-development = ["twine", "build", "pytest"]
+[dependency-groups]
+dev = ["twine", "build", "pytest"]
 
 [project.urls]
 Homepage = "https://github.com/doecode/elinkapi"
@@ -35,4 +35,3 @@ Examples = "https://github.com/doecode/elinkapi/tree/main/examples"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-xfail_strict = true
