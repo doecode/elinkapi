@@ -258,7 +258,7 @@ class Record(BaseModel):
         format_strings=["%m/%d/%Y", "%m/%d/%y", "%Y-%m-%d"]
 
         # if already a date, we're done here
-        if isinstance(value, date):
+        if isinstance(value, date) or value is None:
             return value
 
         # attempt each format to attempt parsing dates
