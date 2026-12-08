@@ -236,6 +236,19 @@ class TestDeleteRecord:
         query = parse_qs(urlsplit(session.delete.call_args.args[0]).query)
         assert query == {"reason": ["duplicate & obsolete"]}
 
+    def test_reason_slash_is_encoded(self, api, session):
+        session.delete.return_value = make_response(204)
+        api.delete_record(1, "see 1/2")
+        url = session.delete.call_args.args[0]
+        assert url == f"{TARGET}/records/1?reason=see+1%2F2"
+
+    def test_none_reason_is_omitted(self, api, session):
+        # leave the missing reason for the API to reject as a BadRequest
+        session.delete.return_value = make_response(400, "")
+        with pytest.raises(BadRequestException):
+            api.delete_record(1, None)
+        assert session.delete.call_args.args[0] == f"{TARGET}/records/1"
+
 
 class TestRevisions:
     def test_by_number(self, api, session, record_json):

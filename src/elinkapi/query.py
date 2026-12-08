@@ -41,9 +41,9 @@ class Query:
         """ load up information from the response object."""
         self.total_rows = int(response.headers['x-total-count'] if 'x-total-count' in response.headers else 0)
         # strip servlet path from these for target link later
-        self.first_url = response.links['first']['url'].replace("/elink2api/", "") if 'first' in response.links else ""
-        self.next_url = response.links['next']['url'].replace('/elink2api/', '') if 'next' in response.links else ''
-        self.previous_url = response.links['prev']['url'].replace('/elink2api/', '') if 'prev' in response.links else ''
+        self.first_url = response.links['first']['url'].replace("/elink2api", "", 1) if 'first' in response.links else ""
+        self.next_url = response.links['next']['url'].replace('/elink2api', '', 1) if 'next' in response.links else ''
+        self.previous_url = response.links['prev']['url'].replace('/elink2api', '', 1) if 'prev' in response.links else ''
         self.data = self._response_to_records(response)
 
     def total_count(self) -> int:

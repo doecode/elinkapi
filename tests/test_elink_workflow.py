@@ -13,8 +13,7 @@ Two of its call styles predate the current API and are intentionally not replaye
 The script uploaded files from ``test_media_files/``; here small stand-ins with the
 same names and inline content are written to a temporary directory instead.
 """
-from unittest import mock
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 import pytest
 
@@ -180,9 +179,7 @@ class TestMediaWorkflow:
         assert media[0].media_id == int(MEDIA_ID)
         assert media_content == content
 
-    def test_delete_single_then_all_then_none_remain(self, api, session, monkeypatch):
-        fake_delete = mock.MagicMock(return_value=make_response(204, headers={"X-Total-Count": "1"}))
-        monkeypatch.setattr("elinkapi.elinkapi.requests.delete", fake_delete)
+    def test_delete_single_then_all_then_none_remain(self, api, session):
         session.delete.return_value = make_response(204, headers={"X-Total-Count": "1"})
         session.get.return_value = make_response(200, [])
 
@@ -190,6 +187,8 @@ class TestMediaWorkflow:
         assert api.delete_all_media(OSTI_ID, REASON) == 1
         assert api.get_media(OSTI_ID) == []
 
-        assert fake_delete.call_args.args[0] == f"{TARGET}/media/{OSTI_ID}/{MEDIA_ID}?reason={REASON}"
-        assert fake_delete.call_args.kwargs["headers"] == AUTH
-        assert session.delete.call_args.args[0] == f"{TARGET}/media/{OSTI_ID}?reason={REASON}"
+        single_call, all_call = session.delete.call_args_list
+        encoded = urlencode({"reason": REASON})
+        assert single_call.args[0] == f"{TARGET}/media/{OSTI_ID}/{MEDIA_ID}?{encoded}"
+        assert single_call.kwargs["headers"] == AUTH
+        assert all_call.args[0] == f"{TARGET}/media/{OSTI_ID}?{encoded}"

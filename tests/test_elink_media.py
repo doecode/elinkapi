@@ -1,5 +1,4 @@
 """Tests for Elink media methods, with HTTP mocked out."""
-from unittest import mock
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
@@ -144,13 +143,29 @@ class TestDeleteMedia:
         assert session.delete.call_args.args[0] == f"{TARGET}/media/2000001?reason=superseded"
         assert session.delete.call_args.kwargs["headers"] == AUTH
 
-    def test_delete_single(self, api, monkeypatch):
-        # delete_single_media calls requests.delete directly, bypassing the retry session.
-        fake_delete = mock.MagicMock(return_value=make_response(204, headers={"X-Total-Count": "1"}))
-        monkeypatch.setattr("elinkapi.elinkapi.requests.delete", fake_delete)
-
+    def test_delete_single(self, api, session):
+        session.delete.return_value = make_response(204, headers={"X-Total-Count": "1"})
         assert api.delete_single_media(2000001, 71, "wrong file") == 1
-        fake_delete.assert_called_once_with(f"{TARGET}/media/2000001/71?reason=wrong file", headers=AUTH)
+        session.delete.assert_called_once_with(f"{TARGET}/media/2000001/71?reason=wrong+file", headers=AUTH)
+
+    @pytest.mark.parametrize("method, args", [
+        ("delete_single_media", (2000001, 71)),
+        ("delete_all_media", (2000001,)),
+    ])
+    def test_reason_is_url_encoded(self, api, session, method, args):
+        session.delete.return_value = make_response(204, headers={"X-Total-Count": "1"})
+        getattr(api, method)(*args, "a/b & c?d=e")
+        query = parse_qs(urlsplit(session.delete.call_args.args[0]).query)
+        assert query == {"reason": ["a/b & c?d=e"]}
+
+    @pytest.mark.parametrize("method, args, path", [
+        ("delete_single_media", (2000001, 71), "/media/2000001/71"),
+        ("delete_all_media", (2000001,), "/media/2000001"),
+    ])
+    def test_none_reason_is_omitted(self, api, session, method, args, path):
+        session.delete.return_value = make_response(204, headers={"X-Total-Count": "1"})
+        getattr(api, method)(*args, None)
+        assert session.delete.call_args.args[0] == f"{TARGET}{path}"
 
     def test_delete_all_not_found(self, api, session):
         session.delete.return_value = make_response(404, "")
