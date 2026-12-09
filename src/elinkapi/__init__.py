@@ -58,23 +58,5 @@ __all__ = (
     "PAMSProductSubType",
     "PAMSPublicationStatus",
     "WorkflowStatus",
-    # method accessors
-    "set_api_token",
-    "set_target_url",
-    "get_single_record",
-    "query_records",
-    "post_new_record",
-    "reserve_doi",
-    "update_record",
-    "get_revision_by_number",
-    "get_revision_by_date",
-    "get_all_revisions",
-    "compare_two_revisions",
-    "get_media",
-    "get_media_content",
-    "post_media",
-    "put_media",
-    "delete_single_media",
-    "delete_all_media"
 )
 

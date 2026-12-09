@@ -49,7 +49,7 @@ class APIException(Exception):
     # return/status code for this exception
     status_code: int = 500
     message: str = None
-    errors: list[Error] = []
+    errors: list[Error]
 
     def __init__(self,
                  text: str) -> None:
@@ -57,9 +57,10 @@ class APIException(Exception):
         Attempt to parse the text string for JSON response; if unable,
         take the message verbatim.
         """
+        self.errors = []
         # default a message from the status code if present
         if text is None and self.status_code:
-            self.message = HTTP_STATUS_CODES.get(status_code, "")
+            self.message = HTTP_STATUS_CODES.get(self.status_code, "")
         else:
             # try to make a JSON and get details from there
             try:
@@ -79,6 +80,7 @@ class APIException(Exception):
                     self.message = text
             except json.JSONDecodeError as error:
                 # give up and use the response as-is
+                self.message = text
                 super().__init__(text)
 
     def get_errors(self) -> list[Error]:

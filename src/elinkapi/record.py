@@ -241,11 +241,12 @@ class Record(BaseModel):
     @classmethod
     def access_limitation_validation(cls, value)->List[str]:
         bad_values=[]
-        for v in value:
-            if v not in [limitation.name for limitation in AccessLimitation]:
-                bad_values.append(v)
-        if bad_values:
-            raise ValueError('Unknown Access Limitation value(s): {}'.format(','.join(bad_values)))
+        if value is not None:
+            for v in value:
+                if v not in [limitation.name for limitation in AccessLimitation]:
+                    bad_values.append(v)
+            if bad_values:
+                raise ValueError('Unknown Access Limitation value(s): {}'.format(','.join(bad_values)))
         return value
     
     @field_validator("publication_date", mode='before')
@@ -257,7 +258,7 @@ class Record(BaseModel):
         format_strings=["%m/%d/%Y", "%m/%d/%y", "%Y-%m-%d"]
 
         # if already a date, we're done here
-        if isinstance(value, date):
+        if isinstance(value, date) or value is None:
             return value
 
         # attempt each format to attempt parsing dates

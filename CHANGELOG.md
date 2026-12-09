@@ -161,3 +161,18 @@
 
 ## 0.5.6 - 11/20/2026
 - Mitigate potential vulnerability in media POST/PUT endpoints
+
+## Unreleased
+- **[Possible breaking change]** `Elink.target` is now stored without a trailing `/` (any trailing `/` passed to the constructor or `set_target_url` is stripped); every endpoint supplies its own leading `/`. Fixes `//` in some request URLs and broken URLs when a target without a trailing `/` was supplied
+- **[Possible breaking change]** Moved development tooling from the `development` optional dependency (extra) to a `dev` dependency group; `pip install elinkapi[development]` no longer works (use `uv sync --group dev` or `pip install --group dev`)
+- Removed undefined legacy method names from `__all__`, which caused `from elinkapi import *` to fail
+- Fix `Validation.find_ror_value` returning the URL scheme (or `None` for a bare ID) instead of the ROR ID; ROR ID pattern no longer accepts `|`
+- Fix `APIException` raising `NameError` when no response text is given, leaving `message` unset for non-JSON responses, and sharing one `errors` list across all instances
+- Fix `post_media`/`put_media` with `stream=True` failing when called without a `file_path`
+- Delete endpoints (`delete_record`, `delete_single_media`, `delete_all_media`) now URL-encode `reason`; a `None` reason is omitted so the API reports it as a `BadRequestException`
+- `delete_single_media` now uses the retrying session like other API calls
+- `Query` pagination links strip only the leading `/elink2api` servlet path, matching the new target format
+- Passing `None` explicitly for `access_limitations`, `publication_date`, or Organization `contributor_type` no longer raises a validation error
+- Added mocked pytest unit test suite and a GitHub Actions workflow running it on Python 3.11–3.15
+- Added `uv.lock`
+- Removed legacy test scripts and test media files

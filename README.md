@@ -107,7 +107,7 @@ api.set_target_url("https://review.osti.gov/elink2api/")
 api.set_api_token("MYNEWTOKENVALUE")
 # you may also view these settings in python
 api.target
-'https://review.osti.gov/elink2api/'
+'https://review.osti.gov/elink2api'
 api.token
 'MYNEWTOKENVALUE'
 ```
